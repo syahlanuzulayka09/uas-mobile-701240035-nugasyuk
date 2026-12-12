@@ -1,11 +1,12 @@
 
-import 'screens/manage_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/place_providers.dart';
 import 'screens/explore_screen.dart';
 import 'screens/favorites_screen.dart';
+import 'screens/manage_screen.dart';
+import 'screens/login_screen.dart';
 
 void main() {
   runApp(
@@ -50,8 +51,28 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
 
-  // Menyimpan kata pencarian dari halaman Home.
   String _homeSearchQuery = '';
+
+  // Membuka halaman login pengelola.
+  Future<void> _openManagerLogin() async {
+    final loginSuccess = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const LoginScreen(),
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (loginSuccess == true) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const ManageScreen(),
+        ),
+      );
+    }
+  }
 
   Widget _buildHomeContent() {
     return SafeArea(
@@ -98,11 +119,17 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
               const Spacer(),
-              const CircleAvatar(
-                backgroundColor: Colors.white,
-                child: Icon(
-                  Icons.person_outline,
-                  color: brown,
+
+              // Akses login pengelola
+              IconButton(
+                tooltip: 'Login Pengelola',
+                onPressed: _openManagerLogin,
+                icon: const CircleAvatar(
+                  backgroundColor: Colors.white,
+                  child: Icon(
+                    Icons.person_outline,
+                    color: brown,
+                  ),
                 ),
               ),
             ],
@@ -245,7 +272,6 @@ class _HomePageState extends State<HomePage> {
       _buildHomeContent(),
       ExploreScreen(initialQuery: _homeSearchQuery),
       const FavoritesScreen(),
-      const ManageScreen(),
     ];
 
     return Scaffold(
@@ -276,10 +302,6 @@ class _HomePageState extends State<HomePage> {
           BottomNavigationBarItem(
             icon: Icon(Icons.favorite_border),
             label: 'Favorites',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.edit_location_alt_outlined),
-            label: 'Manage',
           ),
         ],
       ),
