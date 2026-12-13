@@ -13,6 +13,55 @@ const Color manageSoftBrown = Color(0xFF9B8065);
 class ManageScreen extends StatelessWidget {
   const ManageScreen({super.key});
 
+  // Konfirmasi logout pengelola.
+  Future<void> _logout(BuildContext context) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: manageCream,
+          title: const Text(
+            'Logout Pengelola?',
+            style: TextStyle(
+              color: manageBrown,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: const Text(
+            'Apakah kamu yakin ingin keluar dari halaman pengelola?',
+            style: TextStyle(color: manageSoftBrown),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text(
+                'Batal',
+                style: TextStyle(color: manageSoftBrown),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: manageBrown,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Logout'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm == true && context.mounted) {
+      Navigator.pop(context);
+    }
+  }
+
+  // Konfirmasi hapus tempat.
   Future<void> _deletePlace(
     BuildContext context,
     Place place,
@@ -21,6 +70,7 @@ class ManageScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          backgroundColor: manageCream,
           title: const Text('Delete Place?'),
           content: Text(
             'Apakah kamu yakin ingin menghapus ${place.name}?',
@@ -65,6 +115,24 @@ class ManageScreen extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
+        actions: [
+          TextButton.icon(
+            onPressed: () => _logout(context),
+            icon: const Icon(
+              Icons.logout_rounded,
+              color: manageBrown,
+              size: 19,
+            ),
+            label: const Text(
+              'Logout',
+              style: TextStyle(
+                color: manageBrown,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: manageBrown,

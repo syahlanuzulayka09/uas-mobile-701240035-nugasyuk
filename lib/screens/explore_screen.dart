@@ -23,12 +23,18 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   late String searchQuery;
+  late TextEditingController _searchController;
   String selectedCategory = 'All';
 
   @override
   void initState() {
     super.initState();
+
     searchQuery = widget.initialQuery;
+
+    _searchController = TextEditingController(
+      text: searchQuery,
+    );
   }
 
   @override
@@ -37,7 +43,28 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
     if (oldWidget.initialQuery != widget.initialQuery) {
       searchQuery = widget.initialQuery;
+
+      _searchController.value = TextEditingValue(
+        text: searchQuery,
+        selection: TextSelection.collapsed(
+          offset: searchQuery.length,
+        ),
+      );
     }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+
+    setState(() {
+      searchQuery = '';
+    });
   }
 
   @override
@@ -77,7 +104,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
             return const Center(
               child: Text(
                 'No places yet',
-                style: TextStyle(color: exploreSoftBrown),
+                style: TextStyle(
+                  color: exploreSoftBrown,
+                ),
               ),
             );
           }
@@ -87,7 +116,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             'All',
             ...{
               for (final place in provider.places)
-                place.category.trim()
+                place.category.trim(),
             }.where((category) => category.isNotEmpty),
           ];
 
@@ -114,11 +143,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
             children: [
               // Search field
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 15, 20, 18),
+                padding: const EdgeInsets.fromLTRB(
+                  20,
+                  15,
+                  20,
+                  18,
+                ),
                 child: TextField(
-                  controller: TextEditingController(
-                    text: searchQuery,
-                  ),
+                  controller: _searchController,
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.left,
+                  keyboardType: TextInputType.text,
                   onChanged: (value) {
                     setState(() {
                       searchQuery = value;
@@ -140,11 +175,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               Icons.close,
                               color: exploreSoftBrown,
                             ),
-                            onPressed: () {
-                              setState(() {
-                                searchQuery = '';
-                              });
-                            },
+                            onPressed: _clearSearch,
                           )
                         : null,
                     filled: true,
@@ -175,13 +206,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
               SizedBox(
                 height: 42,
                 child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                  ),
                   scrollDirection: Axis.horizontal,
                   itemCount: categories.length,
                   separatorBuilder: (context, index) =>
                       const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final category = categories[index];
+
                     final isSelected =
                         selectedCategory == category;
 
@@ -211,7 +245,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
               // Jumlah hasil
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                ),
                 child: Text(
                   '${filteredPlaces.length} places found',
                   style: const TextStyle(
@@ -260,7 +296,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(
-                          20, 0, 20, 20,
+                          20,
+                          0,
+                          20,
+                          20,
                         ),
                         itemCount: filteredPlaces.length,
                         itemBuilder: (context, index) {
@@ -300,8 +339,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 ),
                               ),
                               subtitle: Padding(
-                                padding:
-                                    const EdgeInsets.only(top: 6),
+                                padding: const EdgeInsets.only(
+                                  top: 6,
+                                ),
                                 child: Text(
                                   '${place.location} • ${place.category}',
                                   style: const TextStyle(
