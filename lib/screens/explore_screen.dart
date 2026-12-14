@@ -31,7 +31,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
     super.initState();
 
     searchQuery = widget.initialQuery;
-
     _searchController = TextEditingController(
       text: searchQuery,
     );
@@ -65,6 +64,45 @@ class _ExploreScreenState extends State<ExploreScreen> {
     setState(() {
       searchQuery = '';
     });
+  }
+
+  // Menampilkan foto dari asset lokal atau URL internet
+  Widget _buildPlaceImage(String imageUrl) {
+    final image = imageUrl.trim();
+
+    if (image.isEmpty) {
+      return _buildImagePlaceholder();
+    }
+
+    final isNetworkImage =
+        image.startsWith('http://') ||
+        image.startsWith('https://');
+
+    return Image(
+      image: isNetworkImage
+          ? NetworkImage(image)
+          : AssetImage(image) as ImageProvider,
+      width: 65,
+      height: 65,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return _buildImagePlaceholder();
+      },
+    );
+  }
+
+  // Tampilan pengganti jika foto belum tersedia
+  Widget _buildImagePlaceholder() {
+    return Container(
+      width: 65,
+      height: 65,
+      color: exploreCream,
+      child: const Icon(
+        Icons.place_rounded,
+        color: exploreBrown,
+        size: 28,
+      ),
+    );
   }
 
   @override
@@ -215,7 +253,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final category = categories[index];
-
                     final isSelected =
                         selectedCategory == category;
 
@@ -318,19 +355,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             child: ListTile(
                               contentPadding:
                                   const EdgeInsets.all(15),
-                              leading: Container(
-                                width: 55,
-                                height: 55,
-                                decoration: BoxDecoration(
-                                  color: exploreCream,
-                                  borderRadius:
-                                      BorderRadius.circular(14),
-                                ),
-                                child: const Icon(
-                                  Icons.place_rounded,
-                                  color: exploreBrown,
+
+                              // Foto tempat
+                              leading: ClipRRect(
+                                borderRadius:
+                                    BorderRadius.circular(14),
+                                child: _buildPlaceImage(
+                                  place.imageUrl,
                                 ),
                               ),
+
                               title: Text(
                                 place.name,
                                 style: const TextStyle(
