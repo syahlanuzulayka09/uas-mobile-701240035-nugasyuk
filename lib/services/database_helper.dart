@@ -27,26 +27,23 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 5,
       onCreate: _createDB,
-      onUpgrade: (db, oldVersion, newVersion) async {
-        if (oldVersion < 2) {
-          await db.execute('''
-            ALTER TABLE places
-            ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0
-          ''');
-        }
-
-        if (oldVersion < 3) {
-          await db.execute('''
-            CREATE TABLE app_settings (
-              setting_key TEXT PRIMARY KEY,
-              setting_value TEXT NOT NULL
-            )
-          ''');
-        }
-      },
+      onUpgrade: _onUpgrade,
     );
+  }
+
+  Future<void> _createReviewsTable(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE reviews (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        placeId INTEGER NOT NULL,
+        placeName TEXT NOT NULL,
+        rating INTEGER NOT NULL,
+        comment TEXT NOT NULL,
+        createdAt TEXT NOT NULL
+      )
+    ''');
   }
 
   Future<void> _createDB(Database db, int version) async {
@@ -58,7 +55,13 @@ class DatabaseHelper {
         category TEXT NOT NULL,
         description TEXT NOT NULL,
         address TEXT NOT NULL,
-        isFavorite INTEGER NOT NULL DEFAULT 0
+        isFavorite INTEGER NOT NULL DEFAULT 0,
+        imageUrl TEXT NOT NULL DEFAULT '',
+        openingHours TEXT NOT NULL DEFAULT '',
+        priceRange TEXT NOT NULL DEFAULT '',
+        facilities TEXT NOT NULL DEFAULT '',
+        contact TEXT NOT NULL DEFAULT '',
+        mapsUrl TEXT NOT NULL DEFAULT ''
       )
     ''');
 
@@ -68,6 +71,66 @@ class DatabaseHelper {
         setting_value TEXT NOT NULL
       )
     ''');
+
+    await _createReviewsTable(db);
+  }
+
+  Future<void> _onUpgrade(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await db.execute('''
+        ALTER TABLE places
+        ADD COLUMN isFavorite INTEGER NOT NULL DEFAULT 0
+      ''');
+    }
+
+    if (oldVersion < 3) {
+      await db.execute('''
+        CREATE TABLE app_settings (
+          setting_key TEXT PRIMARY KEY,
+          setting_value TEXT NOT NULL
+        )
+      ''');
+    }
+
+    if (oldVersion < 4) {
+      await db.execute('''
+        ALTER TABLE places
+        ADD COLUMN imageUrl TEXT NOT NULL DEFAULT ''
+      ''');
+
+      await db.execute('''
+        ALTER TABLE places
+        ADD COLUMN openingHours TEXT NOT NULL DEFAULT ''
+      ''');
+
+      await db.execute('''
+        ALTER TABLE places
+        ADD COLUMN priceRange TEXT NOT NULL DEFAULT ''
+      ''');
+
+      await db.execute('''
+        ALTER TABLE places
+        ADD COLUMN facilities TEXT NOT NULL DEFAULT ''
+      ''');
+
+      await db.execute('''
+        ALTER TABLE places
+        ADD COLUMN contact TEXT NOT NULL DEFAULT ''
+      ''');
+
+      await db.execute('''
+        ALTER TABLE places
+        ADD COLUMN mapsUrl TEXT NOT NULL DEFAULT ''
+      ''');
+    }
+
+    if (oldVersion < 5) {
+      await _createReviewsTable(db);
+    }
   }
 
   // Memasukkan data awal hanya satu kali
@@ -133,6 +196,7 @@ class DatabaseHelper {
     });
   }
 
+  // CRUD tempat
   Future<int> insertPlace(Place place) async {
     final db = await database;
 
@@ -166,6 +230,59 @@ class DatabaseHelper {
 
     return await db.delete(
       'places',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // CRUD ulasan
+  Future<int> insertReview(Map<String, dynamic> review) async {
+    final db = await database;
+
+    return await db.insert('reviews', review);
+  }
+
+  Future<List<Map<String, dynamic>>> getAllReviews() async {
+    final db = await database;
+
+    return await db.query(
+      'reviews',
+      orderBy: 'createdAt DESC',
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getReviewsByPlace(
+    int placeId,
+  ) async {
+    final db = await database;
+
+    return await db.query(
+      'reviews',
+      where: 'placeId = ?',
+      whereArgs: [placeId],
+      orderBy: 'createdAt DESC',
+    );
+  }
+
+  Future<int> updateReview(
+    int id,
+    Map<String, dynamic> review,
+  ) async {
+    final db = await database;
+
+    return await db.update(
+      'reviews',
+      review,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<int> deleteReview(int id) async {
+    final db = await database;
+
+    return await db.delete(
+      'reviews',
       where: 'id = ?',
       whereArgs: [id],
     );

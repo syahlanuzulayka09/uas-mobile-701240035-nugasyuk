@@ -8,6 +8,14 @@ class Place {
   final String address;
   final bool isFavorite;
 
+  // Informasi tambahan tempat
+  final String imageUrl;
+  final String openingHours;
+  final String priceRange;
+  final String facilities;
+  final String contact;
+  final String mapsUrl;
+
   Place({
     this.id,
     required this.name,
@@ -16,6 +24,12 @@ class Place {
     required this.description,
     required this.address,
     this.isFavorite = false,
+    this.imageUrl = '',
+    this.openingHours = '',
+    this.priceRange = '',
+    this.facilities = '',
+    this.contact = '',
+    this.mapsUrl = '',
   });
 
   Map<String, dynamic> toMap() {
@@ -27,6 +41,12 @@ class Place {
       'description': description,
       'address': address,
       'isFavorite': isFavorite ? 1 : 0,
+      'imageUrl': imageUrl,
+      'openingHours': openingHours,
+      'priceRange': priceRange,
+      'facilities': facilities,
+      'contact': contact,
+      'mapsUrl': mapsUrl,
     };
   }
 
@@ -39,10 +59,15 @@ class Place {
       description: map['description'] as String,
       address: map['address'] as String,
       isFavorite: (map['isFavorite'] as int? ?? 0) == 1,
+      imageUrl: map['imageUrl'] as String? ?? '',
+      openingHours: map['openingHours'] as String? ?? '',
+      priceRange: map['priceRange'] as String? ?? '',
+      facilities: map['facilities'] as String? ?? '',
+      contact: map['contact'] as String? ?? '',
+      mapsUrl: map['mapsUrl'] as String? ?? '',
     );
   }
 
-  // Membuat salinan data dengan perubahan tertentu
   Place copyWith({
     int? id,
     String? name,
@@ -51,6 +76,12 @@ class Place {
     String? description,
     String? address,
     bool? isFavorite,
+    String? imageUrl,
+    String? openingHours,
+    String? priceRange,
+    String? facilities,
+    String? contact,
+    String? mapsUrl,
   }) {
     return Place(
       id: id ?? this.id,
@@ -60,6 +91,12 @@ class Place {
       description: description ?? this.description,
       address: address ?? this.address,
       isFavorite: isFavorite ?? this.isFavorite,
+      imageUrl: imageUrl ?? this.imageUrl,
+      openingHours: openingHours ?? this.openingHours,
+      priceRange: priceRange ?? this.priceRange,
+      facilities: facilities ?? this.facilities,
+      contact: contact ?? this.contact,
+      mapsUrl: mapsUrl ?? this.mapsUrl,
     );
   }
 }
