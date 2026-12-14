@@ -12,6 +12,48 @@ const Color favoriteSoftBrown = Color(0xFF9B8065);
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
 
+  Widget _buildPlaceImage(String imageUrl) {
+    if (imageUrl.isEmpty) {
+      return _buildPlaceholder();
+    }
+
+    if (imageUrl.startsWith('http://') ||
+        imageUrl.startsWith('https://')) {
+      return Image.network(
+        imageUrl,
+        width: 105,
+        height: 105,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return _buildPlaceholder();
+        },
+      );
+    }
+
+    return Image.asset(
+      imageUrl,
+      width: 105,
+      height: 105,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return _buildPlaceholder();
+      },
+    );
+  }
+
+  Widget _buildPlaceholder() {
+    return Container(
+      width: 105,
+      height: 105,
+      color: favoriteCream,
+      child: const Icon(
+        Icons.local_cafe,
+        color: favoriteBrown,
+        size: 38,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -84,7 +126,7 @@ class FavoritesScreen extends StatelessWidget {
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             itemCount: favorites.length,
             itemBuilder: (context, index) {
               final place = favorites[index];
@@ -92,42 +134,12 @@ class FavoritesScreen extends StatelessWidget {
               return Card(
                 color: Colors.white,
                 margin: const EdgeInsets.only(bottom: 14),
+                elevation: 1,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(12),
-                  leading: const CircleAvatar(
-                    backgroundColor: favoriteCream,
-                    child: Icon(
-                      Icons.local_cafe,
-                      color: favoriteBrown,
-                    ),
-                  ),
-                  title: Text(
-                    place.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: favoriteBrown,
-                    ),
-                  ),
-                  subtitle: Text(
-                    '${place.category} • ${place.location}',
-                    style: const TextStyle(
-                      color: favoriteSoftBrown,
-                    ),
-                  ),
-                  trailing: IconButton(
-                    icon: const Icon(
-                      Icons.favorite,
-                      color: Colors.redAccent,
-                    ),
-                    onPressed: () {
-                      context
-                          .read<PlaceProvider>()
-                          .toggleFavorite(place);
-                    },
-                  ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
                   onTap: () {
                     Navigator.push(
                       context,
@@ -138,6 +150,82 @@ class FavoritesScreen extends StatelessWidget {
                       ),
                     );
                   },
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: const BorderRadius.horizontal(
+                          left: Radius.circular(16),
+                        ),
+                        child: _buildPlaceImage(place.imageUrl),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                place.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                  color: favoriteBrown,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                place.category,
+                                style: const TextStyle(
+                                  color: favoriteSoftBrown,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.location_on_outlined,
+                                    size: 14,
+                                    color: favoriteSoftBrown,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Expanded(
+                                    child: Text(
+                                      place.location,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: favoriteSoftBrown,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Hapus dari favorit',
+                        icon: const Icon(
+                          Icons.favorite,
+                          color: Colors.redAccent,
+                        ),
+                        onPressed: () {
+                          context
+                              .read<PlaceProvider>()
+                              .toggleFavorite(place);
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
