@@ -13,7 +13,6 @@ const Color manageSoftBrown = Color(0xFF9B8065);
 class ManageScreen extends StatelessWidget {
   const ManageScreen({super.key});
 
-  // Konfirmasi logout pengelola.
   Future<void> _logout(BuildContext context) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -33,9 +32,7 @@ class ManageScreen extends StatelessWidget {
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, false);
-              },
+              onPressed: () => Navigator.pop(dialogContext, false),
               child: const Text(
                 'Batal',
                 style: TextStyle(color: manageSoftBrown),
@@ -46,9 +43,7 @@ class ManageScreen extends StatelessWidget {
                 backgroundColor: manageBrown,
                 foregroundColor: Colors.white,
               ),
-              onPressed: () {
-                Navigator.pop(dialogContext, true);
-              },
+              onPressed: () => Navigator.pop(dialogContext, true),
               child: const Text('Logout'),
             ),
           ],
@@ -61,7 +56,6 @@ class ManageScreen extends StatelessWidget {
     }
   }
 
-  // Konfirmasi hapus tempat.
   Future<void> _deletePlace(
     BuildContext context,
     Place place,
@@ -77,15 +71,11 @@ class ManageScreen extends StatelessWidget {
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, false);
-              },
+              onPressed: () => Navigator.pop(dialogContext, false),
               child: const Text('Cancel'),
             ),
             TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, true);
-              },
+              onPressed: () => Navigator.pop(dialogContext, true),
               child: const Text(
                 'Delete',
                 style: TextStyle(color: Colors.red),
@@ -96,9 +86,48 @@ class ManageScreen extends StatelessWidget {
       },
     );
 
-    if (confirm == true && place.id != null && context.mounted) {
+    if (confirm == true &&
+        place.id != null &&
+        context.mounted) {
       await context.read<PlaceProvider>().deletePlace(place.id!);
     }
+  }
+
+  Widget _placeIcon() {
+    return Container(
+      width: 55,
+      height: 55,
+      color: manageCream,
+      child: const Icon(
+        Icons.place_outlined,
+        color: manageBrown,
+      ),
+    );
+  }
+
+  Widget _buildPlaceImage(String imageUrl) {
+    if (imageUrl.isEmpty) {
+      return _placeIcon();
+    }
+
+    if (imageUrl.startsWith('http://') ||
+        imageUrl.startsWith('https://')) {
+      return Image.network(
+        imageUrl,
+        width: 55,
+        height: 55,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _placeIcon(),
+      );
+    }
+
+    return Image.asset(
+      imageUrl,
+      width: 55,
+      height: 55,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => _placeIcon(),
+    );
   }
 
   @override
@@ -190,12 +219,9 @@ class ManageScreen extends StatelessWidget {
                 ),
                 child: ListTile(
                   contentPadding: const EdgeInsets.all(12),
-                  leading: const CircleAvatar(
-                    backgroundColor: manageCream,
-                    child: Icon(
-                      Icons.place_outlined,
-                      color: manageBrown,
-                    ),
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: _buildPlaceImage(place.imageUrl),
                   ),
                   title: Text(
                     place.name,
@@ -224,9 +250,7 @@ class ManageScreen extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => PlaceFormScreen(
-                              place: place,
-                            ),
+                            builder: (_) => PlaceFormScreen(place: place),
                           ),
                         );
                       } else if (value == 'delete') {
@@ -289,6 +313,12 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
   late final TextEditingController _categoryController;
   late final TextEditingController _descriptionController;
   late final TextEditingController _addressController;
+  late final TextEditingController _imageUrlController;
+  late final TextEditingController _openingHoursController;
+  late final TextEditingController _priceRangeController;
+  late final TextEditingController _facilitiesController;
+  late final TextEditingController _contactController;
+  late final TextEditingController _mapsUrlController;
 
   bool _isSaving = false;
 
@@ -298,21 +328,19 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
   void initState() {
     super.initState();
 
-    _nameController = TextEditingController(
-      text: widget.place?.name ?? '',
-    );
-    _locationController = TextEditingController(
-      text: widget.place?.location ?? '',
-    );
-    _categoryController = TextEditingController(
-      text: widget.place?.category ?? '',
-    );
-    _descriptionController = TextEditingController(
-      text: widget.place?.description ?? '',
-    );
-    _addressController = TextEditingController(
-      text: widget.place?.address ?? '',
-    );
+    final place = widget.place;
+
+    _nameController = TextEditingController(text: place?.name ?? '');
+    _locationController = TextEditingController(text: place?.location ?? '');
+    _categoryController = TextEditingController(text: place?.category ?? '');
+    _descriptionController = TextEditingController(text: place?.description ?? '');
+    _addressController = TextEditingController(text: place?.address ?? '');
+    _imageUrlController = TextEditingController(text: place?.imageUrl ?? '');
+    _openingHoursController = TextEditingController(text: place?.openingHours ?? '');
+    _priceRangeController = TextEditingController(text: place?.priceRange ?? '');
+    _facilitiesController = TextEditingController(text: place?.facilities ?? '');
+    _contactController = TextEditingController(text: place?.contact ?? '');
+    _mapsUrlController = TextEditingController(text: place?.mapsUrl ?? '');
   }
 
   @override
@@ -322,12 +350,42 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
     _categoryController.dispose();
     _descriptionController.dispose();
     _addressController.dispose();
+    _imageUrlController.dispose();
+    _openingHoursController.dispose();
+    _priceRangeController.dispose();
+    _facilitiesController.dispose();
+    _contactController.dispose();
+    _mapsUrlController.dispose();
     super.dispose();
   }
 
-  String? _validateField(String? value) {
+  String? _validateRequired(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Bagian ini wajib diisi';
+    }
+    return null;
+  }
+
+  String? _validateOptionalUrl(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return null;
+    }
+
+    final input = value.trim();
+
+    // Menerima alamat gambar lokal dari folder assets.
+    if (input.startsWith('assets/images/')) {
+      return null;
+    }
+
+    // Menerima URL gambar dari internet.
+    final uri = Uri.tryParse(input);
+
+    if (uri == null ||
+        !uri.hasScheme ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty) {
+      return 'Masukkan URL https:// atau lokasi assets/images/';
     }
 
     return null;
@@ -350,38 +408,63 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
       description: _descriptionController.text.trim(),
       address: _addressController.text.trim(),
       isFavorite: widget.place?.isFavorite ?? false,
+      imageUrl: _imageUrlController.text.trim(),
+      openingHours: _openingHoursController.text.trim(),
+      priceRange: _priceRangeController.text.trim(),
+      facilities: _facilitiesController.text.trim(),
+      contact: _contactController.text.trim(),
+      mapsUrl: _mapsUrlController.text.trim(),
     );
 
-    final provider = context.read<PlaceProvider>();
+    try {
+      final provider = context.read<PlaceProvider>();
 
-    if (_isEditing) {
-      await provider.updatePlace(place);
-    } else {
-      await provider.addPlace(place);
+      if (_isEditing) {
+        await provider.updatePlace(place);
+      } else {
+        await provider.addPlace(place);
+      }
+
+      if (!mounted) return;
+
+      Navigator.pop(context);
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal menyimpan tempat: $error'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
     }
-
-    if (!mounted) return;
-
-    setState(() {
-      _isSaving = false;
-    });
-
-    Navigator.pop(context);
   }
 
   Widget _buildTextField({
     required String label,
     required TextEditingController controller,
+    bool required = false,
     int maxLines = 1,
+    TextInputType keyboardType = TextInputType.text,
+    String? hint,
+    String? Function(String?)? validator,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: TextFormField(
         controller: controller,
         maxLines: maxLines,
-        validator: _validateField,
+        keyboardType: keyboardType,
+        validator: validator ??
+            (required ? _validateRequired : null),
         decoration: InputDecoration(
           labelText: label,
+          hintText: hint,
           alignLabelWithHint: true,
           filled: true,
           fillColor: Colors.white,
@@ -391,6 +474,33 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
           ),
           errorStyle: const TextStyle(fontSize: 11),
         ),
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title, String subtitle) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: manageBrown,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              fontSize: 13,
+              color: manageSoftBrown,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -416,46 +526,79 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              _sectionTitle(
                 'Place Information',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: manageBrown,
-                ),
+                'Lengkapi informasi dasar tempat belajar.',
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'Lengkapi informasi tempat belajar berikut.',
-                style: TextStyle(color: manageSoftBrown),
-              ),
-              const SizedBox(height: 24),
-
               _buildTextField(
-                label: 'Place Name',
+                label: 'Nama Tempat',
                 controller: _nameController,
+                required: true,
               ),
               _buildTextField(
-                label: 'Location',
+                label: 'Lokasi / Kecamatan',
                 controller: _locationController,
+                required: true,
+                hint: 'Contoh: Telanaipura, Kota Jambi',
               ),
               _buildTextField(
-                label: 'Category (Cafe, Library, Coworking)',
+                label: 'Kategori',
                 controller: _categoryController,
+                required: true,
+                hint: 'Cafe, Library, Coworking',
               ),
               _buildTextField(
-                label: 'Description',
-                controller: _descriptionController,
-                maxLines: 4,
-              ),
-              _buildTextField(
-                label: 'Full Address',
+                label: 'Alamat Lengkap',
                 controller: _addressController,
+                required: true,
                 maxLines: 2,
               ),
-
+              _buildTextField(
+                label: 'Deskripsi Tempat',
+                controller: _descriptionController,
+                required: true,
+                maxLines: 4,
+              ),
               const SizedBox(height: 8),
-
+              _sectionTitle(
+                'Foto dan Informasi Tambahan',
+                'Isi berdasarkan informasi tempat yang sudah diverifikasi.',
+              ),
+              _buildTextField(
+                label: 'URL Foto Tempat',
+                controller: _imageUrlController,
+                validator: _validateOptionalUrl,
+                hint: 'https://... atau assets/images/nama_foto.jpeg',
+              ),
+              _buildTextField(
+                label: 'Jam Operasional',
+                controller: _openingHoursController,
+                hint: 'Contoh: 08.00–22.00 WIB',
+              ),
+              _buildTextField(
+                label: 'Kisaran Harga',
+                controller: _priceRangeController,
+                hint: 'Contoh: Rp15.000–Rp35.000',
+              ),
+              _buildTextField(
+                label: 'Fasilitas',
+                controller: _facilitiesController,
+                maxLines: 3,
+                hint: 'Wi-Fi, stop kontak, AC, musala',
+              ),
+              _buildTextField(
+                label: 'Kontak / Nomor Telepon',
+                controller: _contactController,
+                keyboardType: TextInputType.phone,
+                hint: 'Nomor telepon atau Instagram',
+              ),
+              _buildTextField(
+                label: 'Link Google Maps',
+                controller: _mapsUrlController,
+                validator: _validateOptionalUrl,
+                hint: 'https://maps.google.com/...',
+              ),
+              const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -463,9 +606,7 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: manageBrown,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),

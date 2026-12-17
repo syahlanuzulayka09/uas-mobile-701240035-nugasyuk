@@ -195,7 +195,34 @@ class DatabaseHelper {
       });
     });
   }
+// Pengaturan aplikasi
+Future<String?> getSetting(String key) async {
+  final db = await database;
 
+  final result = await db.query(
+    'app_settings',
+    where: 'setting_key = ?',
+    whereArgs: [key],
+    limit: 1,
+  );
+
+  if (result.isEmpty) return null;
+
+  return result.first['setting_value'] as String;
+}
+
+Future<void> saveSetting(String key, String value) async {
+  final db = await database;
+
+  await db.insert(
+    'app_settings',
+    {
+      'setting_key': key,
+      'setting_value': value,
+    },
+    conflictAlgorithm: ConflictAlgorithm.replace,
+  );
+}
   // CRUD tempat
   Future<int> insertPlace(Place place) async {
     final db = await database;

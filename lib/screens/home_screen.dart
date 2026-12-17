@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../providers/place_providers.dart';
 import 'detail_screen.dart';
 import 'explore_screen.dart';
+import 'profile_screen.dart';
 
 const Color homeBrown = Color(0xFF594536);
 const Color homeCream = Color(0xFFF5EFE6);
@@ -120,9 +121,18 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                     const Spacer(),
+
+                    // Tombol Profil Pengguna
                     IconButton(
-                      tooltip: 'Login Pengelola',
-                      onPressed: onManagerLogin,
+                      tooltip: 'Profil Pengguna',
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ProfileScreen(),
+                          ),
+                        );
+                      },
                       icon: const CircleAvatar(
                         backgroundColor: Colors.white,
                         child: Icon(
