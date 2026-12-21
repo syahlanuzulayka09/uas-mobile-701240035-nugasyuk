@@ -91,18 +91,23 @@ class StartPage extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    color: brown,
-                    borderRadius: BorderRadius.circular(25),
-                  ),
-                  child: const Icon(
-                    Icons.menu_book_rounded,
-                    size: 55,
-                    color: Colors.white,
-                  ),
-                ),
+               Container(
+  width: 100,
+  height: 100,
+  decoration: BoxDecoration(
+    color: brown,
+    borderRadius: BorderRadius.circular(25),
+  ),
+  child: ClipRRect(
+    borderRadius: BorderRadius.circular(25),
+    child: Image.asset(
+      'assets/icon/nugasyuk_logo.png',
+      width: 100,
+      height: 100,
+      fit: BoxFit.cover,
+    ),
+  ),
+),
 
                 const SizedBox(height: 25),
 

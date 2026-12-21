@@ -87,18 +87,23 @@ class HomeScreen extends StatelessWidget {
                 // Header
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(11),
-                      decoration: BoxDecoration(
-                        color: homeBrown,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.menu_book_rounded,
-                        color: Colors.white,
-                        size: 25,
-                      ),
-                    ),
+                   Container(
+  width: 48,
+  height: 48,
+  decoration: BoxDecoration(
+    color: homeBrown,
+    borderRadius: BorderRadius.circular(14),
+  ),
+  child: ClipRRect(
+    borderRadius: BorderRadius.circular(14),
+    child: Image.asset(
+      'assets/icon/nugasyuk_logo.png',
+      width: 48,
+      height: 48,
+      fit: BoxFit.cover,
+    ),
+  ),
+),
                     const SizedBox(width: 10),
                     const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
