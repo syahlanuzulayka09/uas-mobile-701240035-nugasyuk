@@ -103,7 +103,43 @@ build/app/outputs/flutter-apk/app-release.apk
 
 Screenshot tampilan aplikasi dapat dilihat pada folder `screenshots/`.
 
-<!-- Screenshot aplikasi akan ditambahkan setelah proses pengambilan gambar selesai. -->
+## Screenshot Aplikasi
+
+### 1. Start Page
+![Start Page](screenshots/start_page.jpeg)
+
+### 2. Home
+![Home - Bagian 1](screenshots/home.jpeg)
+![Home - Bagian 2](screenshots/home_2.jpeg)
+
+### 3. Profile (Profil Pengguna)
+![Profile](screenshots/profile.jpeg)
+
+### 4. Explore
+![Explore - Bagian 1](screenshots/explore.jpeg)
+![Explore - Bagian 2](screenshots/explore_2.jpeg)
+![Explore - Bagian 3](screenshots/explore_3.jpeg)
+![Explore - Bagian 4](screenshots/explore_4.jpeg)
+
+### 5. Detail Place
+![Detail Place - Bagian 1](screenshots/details.jpeg)
+![Detail Place - Bagian 2](screenshots/details_2.jpeg)
+![Detail Place - Bagian 3](screenshots/details_3.jpeg)
+
+### 6. Reviews
+![Reviews - Bagian 1](screenshots/reviews.jpeg)
+![Reviews - Bagian 2](screenshots/reviews_2.jpeg)
+
+### 7. Favorites
+![Favorites](screenshots/favorites.jpeg)
+
+### 8. Login Admin
+![Login Admin](screenshots/login_admin.jpeg)
+
+### 9. Manage Places (Admin)
+![Manage Places - Bagian 1](screenshots/manage_place_admin.jpeg)
+![Manage Places - Bagian 2](screenshots/manage_place_admin_2.jpeg)
+![Manage Places - Bagian 3](screenshots/manage_place_admin_3.jpeg)
 
 ## Download APK
 
