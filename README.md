@@ -145,7 +145,7 @@ Screenshot tampilan aplikasi dapat dilihat pada folder `screenshots/`.
 
 Aplikasi NugasYuk dapat diunduh dan diinstal melalui GitHub Releases.
 
-[Download NugasYuk APK](https://github.com/syahlanuzulayka09/uas-mobile-701240035-nugasyuk/releases/tag/v1.0.0)
+https://github.com/syahlanuzulayka09/uas-mobile-701240035-nugasyuk/releases/tag/v1.0.1
 
 ## Akun Demo Admin
 
